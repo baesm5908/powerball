@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172b">
+  <title>파워볼 번호 생성기</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #10172b;
+      color: #f5f7ff;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 48px 20px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at 50% 0, #263d70 0, transparent 48%),
+        #10172b;
+    }
+
+    main {
+      width: min(100%, 680px);
+      padding: clamp(24px, 6vw, 48px);
+      border: 1px solid #ffffff1c;
+      border-radius: 28px;
+      background: #171f35eF;
+      box-shadow: 0 24px 80px #0005;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #a9bcff;
+      font-size: .78rem;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: clamp(2rem, 7vw, 3.2rem); letter-spacing: -.05em; }
+    .intro { margin: 12px 0 30px; color: #b7c0d8; line-height: 1.65; }
+
+    .ticket {
+      padding: 24px;
+      border-radius: 20px;
+      background: #10172b;
+      text-align: center;
+    }
+
+    .ticket-label { margin: 0 0 18px; color: #aab4ce; font-size: .88rem; }
+
+    .numbers {
+      min-height: 56px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .ball {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #f2f4fb;
+      color: #17213a;
+      font-size: 1.08rem;
+      font-weight: 800;
+      box-shadow: inset 0 -3px 0 #cbd1e0;
+      animation: pop .25s ease-out both;
+    }
+
+    .ball.power {
+      margin-left: 8px;
+      background: #f34c68;
+      color: white;
+      box-shadow: inset 0 -3px 0 #c52e4b;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(.75) translateY(5px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 15px 20px;
+      border: 0;
+      border-radius: 12px;
+      background: #708cff;
+      color: #10172b;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .18s, transform .18s;
+    }
+
+    button:hover { background: #91a5ff; transform: translateY(-1px); }
+    button:focus-visible, input:focus-visible { outline: 3px solid #ffd36b; outline-offset: 3px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      padding: 18px;
+      border: 1px solid #ffffff16;
+      border-radius: 16px;
+      background: #ffffff08;
+    }
+
+    .stat-label { margin: 0 0 8px; color: #aab4ce; font-size: .83rem; }
+    .stat-value { margin: 0; font-size: clamp(1.05rem, 4vw, 1.45rem); font-weight: 800; }
+    .stat-detail { margin: 8px 0 0; color: #98a4c0; font-size: .78rem; line-height: 1.5; }
+
+    .jackpot-input { margin-top: 22px; }
+    .jackpot-input label { display: block; margin-bottom: 8px; color: #c4cce0; font-size: .88rem; }
+    .input-wrap { position: relative; }
+    .input-wrap span { position: absolute; top: 50%; left: 14px; color: #aab4ce; transform: translateY(-50%); }
+    input {
+      width: 100%;
+      padding: 13px 14px 13px 32px;
+      border: 1px solid #ffffff25;
+      border-radius: 10px;
+      background: #10172b;
+      color: #f5f7ff;
+      font: inherit;
+    }
+
+    .note { margin: 18px 0 0; color: #8894b0; font-size: .76rem; line-height: 1.6; }
+
+    @media (max-width: 460px) {
+      body { padding: 24px 14px; }
+      main { border-radius: 22px; }
+      .ticket { padding: 20px 14px; }
+      .ball { width: 45px; height: 45px; font-size: 1rem; }
+      .stats { grid-template-columns: 1fr; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Powerball · Number picker</p>
+    <h1>오늘의 파워볼</h1>
+    <p class="intro">버튼을 눌러 흰 공 5개와 파워볼 1개를 무작위로 뽑아보세요.</p>
+
+    <section class="ticket" aria-label="생성된 파워볼 번호">
+      <p class="ticket-label">흰 공 5개 + 파워볼 1개</p>
+      <div class="numbers" id="numbers" aria-live="polite" aria-label="아직 번호가 생성되지 않았습니다"></div>
+      <button id="generate" type="button">번호 생성하기</button>
+    </section>
+
+    <div class="jackpot-input">
+      <label for="jackpot">잭팟 금액 입력 (연금 지급액, 달러)</label>
+      <div class="input-wrap">
+        <span aria-hidden="true">$</span>
+        <input id="jackpot" type="number" min="1" step="1000000" value="100000000" inputmode="numeric">
+      </div>
+    </div>
+
+    <section class="stats" aria-label="당첨 확률과 기대값">
+      <article class="stat">
+        <p class="stat-label">1등 당첨 확률</p>
+        <p class="stat-value">1 / 292,201,338</p>
+        <p class="stat-detail">약 2억 9,220만 분의 1</p>
+      </article>
+      <article class="stat">
+        <p class="stat-label">티켓 1장 기대값</p>
+        <p class="stat-value" id="expected-value" aria-live="polite">계산 중…</p>
+        <p class="stat-detail" id="expected-detail">상금 기대액에서 티켓 가격 $2를 뺀 금액</p>
+      </article>
+    </section>
+
+    <p class="note">
+      기대값은 입력한 잭팟과 고정 상금을 바탕으로 계산한 세전 추정치이며, 실제 당첨을 보장하지 않습니다.
+      잭팟은 연금 지급액 기준이며 현금 일시불 선택 시 금액이 달라집니다. 도박은 책임감 있게 즐기세요.
+    </p>
+  </main>
+
+  <script>
+    "use strict";
+
+    const TOTAL_COMBINATIONS = 292201338;
+    const TICKET_PRICE = 2;
+    const jackpotInput = document.getElementById("jackpot");
+    const expectedValue = document.getElementById("expected-value");
+    const expectedDetail = document.getElementById("expected-detail");
+    const numbers = document.getElementById("numbers");
+
+    function choose(n, k) {
+      let result = 1;
+      for (let i = 1; i <= k; i += 1) result = result * (n - i + 1) / i;
+      return result;
+    }
+
+    function updateExpectedValue() {
+      const jackpot = Number(jackpotInput.value);
+      if (!Number.isFinite(jackpot) || jackpot < 1) {
+        expectedValue.textContent = "금액을 확인해 주세요";
+        expectedDetail.textContent = "잭팟 금액은 1달러 이상이어야 합니다.";
+        return;
+      }
+
+      const prizeTiers = [
+        [5, true, jackpot],
+        [5, false, 1000000],
+        [4, true, 50000],
+        [4, false, 100],
+        [3, true, 100],
+        [3, false, 7],
+        [2, true, 7],
+        [1, true, 4],
+        [0, true, 4]
+      ];
+      const totalReturn = prizeTiers.reduce((sum, [matches, powerball, prize]) => {
+        const whiteCombinations = choose(5, matches) * choose(64, 5 - matches);
+        const powerballCombinations = powerball ? 1 : 25;
+        return sum + whiteCombinations * powerballCombinations * prize / TOTAL_COMBINATIONS;
+      }, 0);
+      const net = totalReturn - TICKET_PRICE;
+      const formatMoney = (amount) => `${amount < 0 ? "−" : ""}$${Math.abs(amount).toFixed(2)}`;
+
+      expectedValue.textContent = formatMoney(net);
+      expectedDetail.textContent = `평균 상금 ${formatMoney(totalReturn)} − 티켓 $${TICKET_PRICE}`;
+    }
+
+    function randomInteger(max) {
+      const range = 0x100000000;
+      const limit = range - (range % max);
+      const value = new Uint32Array(1);
+      do {
+        crypto.getRandomValues(value);
+      } while (value[0] >= limit);
+      return value[0] % max + 1;
+    }
+
+    function generateNumbers() {
+      const whiteBalls = new Set();
+      while (whiteBalls.size < 5) whiteBalls.add(randomInteger(69));
+      const sorted = [...whiteBalls].sort((a, b) => a - b);
+      numbers.replaceChildren();
+
+      for (const [index, number] of [...sorted, randomInteger(26)].entries()) {
+        const ball = document.createElement("span");
+        ball.className = index === 5 ? "ball power" : "ball";
+        ball.textContent = String(number).padStart(2, "0");
+        ball.setAttribute("aria-label", index === 5 ? `파워볼 ${number}` : `흰 공 ${number}`);
+        numbers.append(ball);
+      }
+      numbers.setAttribute("aria-label", `흰 공 ${sorted.join(", ")}, 파워볼 ${numbers.lastChild.textContent}`);
+    }
+
+    document.getElementById("generate").addEventListener("click", generateNumbers);
+    jackpotInput.addEventListener("input", updateExpectedValue);
+    updateExpectedValue();
+  </script>
+</body>
+</html>
